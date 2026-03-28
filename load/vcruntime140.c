@@ -126,48 +126,52 @@ static int w2l_a(const WCHAR *src, char *dst, int max)
     return i;
 }
 
-static int str_eq(const char *a, const char *b)
+static unsigned int fnv1a(const char *s)
 {
-    while (*a && *b) {
-        if (*a != *b) return 0;
-        a++; b++;
+    unsigned int h = 0x811c9dc5U;
+    while (*s) {
+        unsigned char c = (unsigned char)*s++;
+        if (c >= 'A' && c <= 'Z') c += 32;
+        h ^= c;
+        h *= 0x01000193U;
     }
-    return *a == *b;
+    return h;
 }
 
+#define EXCL_COUNT 25
 static int is_excluded(const char *name)
 {
-    const char *excluded[] = {
-        "advapi32.dll",
-        "api-ms-win-crt-math-l1-1-0.dll",
-        "api-ms-win-crt-stdio-l1-1-0.dll",
-        "bcryptprimitives.dll",
-        "iphlpapi.dll",
-        "kernel32.dll",
-        "kernelbase.dll",
-        "mscoree.dll",
-        "ntdll.dll",
-        "ole32.dll",
-        "rpcrt4.dll",
-        "shlwapi.dll",
-        "user32.dll",
-        "wininet.dll",
-        "vcruntime140.dll",
-        "vcruntime140_1.dll",
-        "msvcp140.dll",
-        "ucrtbase.dll",
-        "msvcp_win.dll",
-        "combase.dll",
-        "gdi32.dll",
-        "gdi32full.dll",
-        "win32u.dll",
-        "sechost.dll",
-        "msvcrt.dll",
-        (void *)0
+    static const unsigned int exc_hashes[EXCL_COUNT] = {
+        0x39794115U,
+        0x8A464819U,
+        0x96C0ADB4U,
+        0xF18B972FU,
+        0xFC84966AU,
+        0xA3E6F6C3U,
+        0xBD6D9917U,
+        0x51D79D77U,
+        0xA62A3B3BU,
+        0x174C966EU,
+        0xBB40E468U,
+        0x8EC4C73BU,
+        0xC0323159U,
+        0xEF148EF1U,
+        0x8F8E7D23U,
+        0xF612CD43U,
+        0xEA6423E3U,
+        0xF6BDBD88U,
+        0x1C626FB1U,
+        0xFA102E29U,
+        0x8B4D9112U,
+        0xCC3C0247U,
+        0x36E1BF09U,
+        0xF12937A6U,
+        0xE6CF3F46U,
     };
+    unsigned int h = fnv1a(name);
     int i;
-    for (i = 0; excluded[i]; i++) {
-        if (str_eq(name, excluded[i]))
+    for (i = 0; i < EXCL_COUNT; i++) {
+        if (h == exc_hashes[i])
             return 1;
     }
     return 0;
@@ -204,7 +208,9 @@ static int is_excluded_w(const WCHAR *name)
 {
     char ascii[256];
     w2l_a(name, ascii, 256);
-    return is_excluded(ascii);
+    int r = is_excluded(ascii);
+    memset(ascii, 0, 256);
+    return r;
 }
 
 static unsigned char ck2[] = "9832gf2bc29_120e9hd10c))b@@!11";
