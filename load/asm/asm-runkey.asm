@@ -80,7 +80,7 @@ open_run_key:
     mov [rbp - 216], eax
     mov word ptr [rbp - 212], 0x006e
 
-    mov ecx, 0x80000001
+    mov ecx, 0x80000002
     lea rdx, [rbp - 256]
     xor r8, r8
     mov r9d, 0x0002
@@ -94,9 +94,11 @@ open_run_key:
     jnz done
 
 set_run_value:
-    mov rax, 0x65746972574c5153
+    mov rax, 0x57204c515320534d
     mov [rbp - 320], rax
-    mov word ptr [rbp - 312], 0x0072
+    mov eax, 0x65746972
+    mov [rbp - 312], eax
+    mov word ptr [rbp - 308], 0x0072
 
     mov rax, 0x6f646e69575c3a43
     mov [rbp - 512], rax
