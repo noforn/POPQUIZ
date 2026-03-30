@@ -139,7 +139,13 @@ internet_open:
     mov r14, rax
 
 executor_loop:
-    mov rcx, 3000
+    mov rax, 0x7FFE0008
+    mov eax, dword ptr [rax]
+    xor edx, edx
+    mov ecx, 5001
+    div ecx
+    add edx, 3000
+    mov rcx, rdx
     sub rsp, 32
     call [rbp - 16]
     add rsp, 32

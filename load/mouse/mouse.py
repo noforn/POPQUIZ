@@ -115,6 +115,7 @@ PRESETS = {
     'whoami': 'whoami',
     'priv': 'whoami /priv',
     'ls':'dir',
+    'time':'time /t & date /t',
 
     'dir:users':'dir c:\\users',
     'dir:programdata':'dir c:\\Programdata',
