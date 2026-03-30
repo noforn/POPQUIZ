@@ -109,7 +109,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
             if session.pending_task:
                 name = session.pending_task
                 session.pending_task = None
-                log(f"[green3][⊹] Task delivered: {name}[/green3]")
+                log(f"[grey74][♱] Sent: {name}[/grey74]\n")
 
             if session.task_queue:
                 task_file = session.task_queue.pop(0)
