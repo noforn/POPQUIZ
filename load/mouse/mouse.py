@@ -95,6 +95,7 @@ MODULE_DESC = {
     'dumphives': 'dump registry hives',
     'stomp':     'timestomp preset paths',
     'newadmin':   'hidden local admin',
+    'runkey':     'create autorun key in registry',
 }
 
 PRESETS = {
