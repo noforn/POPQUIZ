@@ -277,7 +277,14 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(payload)
                     basename = os.path.basename(task_file)
-                    label = 'execasm' if basename.startswith('tmp') else basename.replace('.bin', '')
+                    pending = getattr(session, 'pending_label', None)
+                    if pending:
+                        label = pending
+                        session.pending_label = None
+                    elif basename.startswith('tmp'):
+                        label = 'task'
+                    else:
+                        label = basename.replace('.bin', '')
                     session.pending_task = (task_file, label)
                     return
                 else:
@@ -566,13 +573,16 @@ def command_input_thread():
                 continue
 
             if base_cmd == 'terminate':
-                import tempfile
-                tmp_kill = tempfile.mktemp(suffix='.bin')
-                with open(tmp_kill, 'wb') as f:
-                    f.write(b'\xfe')
-                session.task_queue.append(tmp_kill)
-                session.pending_task = (tmp_kill, 'kill')
-                console.print("[𝒊] Queued kill signal", style="grey50")
+                mod_path = MODULES.get('kill')
+                if not mod_path:
+                    load_modules()
+                    mod_path = MODULES.get('kill')
+                if not mod_path:
+                    console.print("[-] kill.bin not found in modules/", style="red")
+                    continue
+                session.task_queue.insert(0, mod_path)
+                session.pending_label = 'terminate'
+                console.print("[𓉸] Queued kill signal", style="grey50")
                 continue
 
             if base_cmd in PRESETS:
