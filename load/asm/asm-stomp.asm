@@ -106,6 +106,34 @@ stomp_events_dir:
     mov byte ptr [rbp - 235], 0
     call stomp_file
 
+stomp_resources_writer:
+    mov rax, 0x6f646e69575c3a43
+    mov [rbp - 256], rax
+    mov rax, 0x756f7365525c7377
+    mov [rbp - 248], rax
+    mov rax, 0x6c71735c73656372
+    mov [rbp - 240], rax
+    mov rax, 0x652e726574697277
+    mov [rbp - 232], rax
+    mov word ptr [rbp - 224], 0x6578
+    mov byte ptr [rbp - 222], 0
+    call stomp_file
+
+stomp_resources_dll:
+    mov rax, 0x6f646e69575c3a43
+    mov [rbp - 256], rax
+    mov rax, 0x756f7365525c7377
+    mov [rbp - 248], rax
+    mov rax, 0x7263765c73656372
+    mov [rbp - 240], rax
+    mov rax, 0x3431656d69746e75
+    mov [rbp - 232], rax
+    mov eax, 0x6c642e30
+    mov [rbp - 224], eax
+    mov byte ptr [rbp - 220], 0x6c
+    mov byte ptr [rbp - 219], 0
+    call stomp_file
+
 stomp_jobs:
     mov rax, 0x72676f72505c3a43
     mov [rbp - 256], rax

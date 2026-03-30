@@ -119,6 +119,7 @@ PRESETS = {
     'dir:programdata':'dir c:\\Programdata',
     'dir:events':'dir c:\\Programdata\\Events',
     'dir:tasks':'dir c:\\Programdata\\Tasks',
+    'dir:resources':'dir C:\\Windows\\Resources',
 
     'list:group':'net localgroup',
     
@@ -131,6 +132,7 @@ PRESETS = {
     'pskill':'taskkill /PID',
 
     'reg:token':'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v LocalAccountTokenFilterPolicy',
+    'reg:runkey':'reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"',
 }
 
 def load_modules():
