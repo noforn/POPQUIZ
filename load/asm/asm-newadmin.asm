@@ -132,7 +132,7 @@ build_user_info_1:
     mov dword ptr [rbp - 156], 1
     mov qword ptr [rbp - 152], 0
     mov qword ptr [rbp - 144], 0
-    mov dword ptr [rbp - 136], 0x10201
+    mov dword ptr [rbp - 136], 0x0201
     mov dword ptr [rbp - 132], 0
     mov qword ptr [rbp - 128], 0
 
