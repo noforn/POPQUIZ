@@ -254,7 +254,7 @@ class MouseLexer(Lexer):
         return get_line
 
 PT_STYLE = Style.from_dict({
-    'cmd': '#00ff7f',
+    'cmd': '#87ceeb',
     'prompt': '#808080',
     'prompt-active': '#d70000',
 })
@@ -346,7 +346,7 @@ def command_input_thread():
                     table = Table(border_style="grey35", header_style="grey50")
                     table.add_column("Module", style="sky_blue2")
                     table.add_column("File", style="grey74")
-                    table.add_column("Size", style="plum3", justify="right")
+                    table.add_column("Size", style="grey58", justify="right")
                     for name, path in sorted(MODULES.items()):
                         sz = os.path.getsize(path)
                         table.add_row(name, os.path.basename(path), f"{sz} bytes")
