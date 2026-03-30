@@ -8,8 +8,7 @@ import threading
 import base64
 import time
 import random
-from rich.console import Console, Group
-from rich.live import Live
+from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 from prompt_toolkit import PromptSession
@@ -18,6 +17,7 @@ from prompt_toolkit.lexers import Lexer
 from prompt_toolkit.styles import Style
 from prompt_toolkit.patch_stdout import patch_stdout
 from prompt_toolkit.formatted_text import FormattedText
+from prompt_toolkit.application.current import get_app_or_none
 
 console = Console(highlight=False)
 
@@ -225,8 +225,50 @@ def log(msg):
     console.print(msg)
 
 
-_pending_live = None
 _pending_lock = threading.Lock()
+_pending_anim_stop = threading.Event()
+_pending_anim_thread = None
+_pending_frame = 0
+_PENDING_FRAMES = [
+    "▂▃▄▅▆▇▉",
+    "▃▄▅▆▇▉▂",
+    "▄▅▆▇▉▂▃",
+    "▅▆▇▉▂▃▄",
+    "▆▇▉▂▃▄▅",
+    "▇▉▂▃▄▅▆",
+    "▉▂▃▄▅▆▇",
+]
+
+
+def _invalidate_prompt():
+    app = get_app_or_none()
+    if app is not None:
+        app.invalidate()
+
+
+def _pending_anim_loop():
+    global _pending_frame
+    while not _pending_anim_stop.wait(0.1):
+        with _pending_lock:
+            _pending_frame = (_pending_frame + 1) % len(_PENDING_FRAMES)
+        _invalidate_prompt()
+
+
+def _pending_anim_start_locked():
+    global _pending_anim_thread, _pending_frame
+    if _pending_anim_thread is not None and _pending_anim_thread.is_alive():
+        return
+    _pending_frame = 0
+    _pending_anim_stop.clear()
+    _pending_anim_thread = threading.Thread(target=_pending_anim_loop, daemon=True)
+    _pending_anim_thread.start()
+
+
+def _pending_anim_stop_locked():
+    global _pending_anim_thread, _pending_frame
+    _pending_anim_stop.set()
+    _pending_anim_thread = None
+    _pending_frame = 0
 
 
 def _pending_n(session):
@@ -234,38 +276,22 @@ def _pending_n(session):
 
 
 def _pending_ui_sync(session):
-    global _pending_live, CURRENT_SESSION_ID
+    global CURRENT_SESSION_ID
     if CURRENT_SESSION_ID is None or session.id != CURRENT_SESSION_ID:
         return
     n = _pending_n(session)
     with _pending_lock:
         if n <= 0:
-            if _pending_live is not None:
-                try:
-                    _pending_live.stop()
-                except Exception:
-                    pass
-                _pending_live = None
-            return
-        line = Text.from_markup(f"[sky_blue2]▂▃▄▅▆▇▉[/sky_blue2]")
-        render = Group(line, Text("\n"))
-        if _pending_live is None:
-            _pending_live = Live(render, console=console, transient=True, refresh_per_second=10)
-            _pending_live.start()
-            console.show_cursor(True)
+            _pending_anim_stop_locked()
         else:
-            _pending_live.update(render)
+            _pending_anim_start_locked()
+    _invalidate_prompt()
 
 
 def _pending_ui_clear():
-    global _pending_live
     with _pending_lock:
-        if _pending_live is not None:
-            try:
-                _pending_live.stop()
-            except Exception:
-                pass
-            _pending_live = None
+        _pending_anim_stop_locked()
+    _invalidate_prompt()
 
 
 def _parse_fingerprint(session, output):
@@ -300,7 +326,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     session = Session(sid, client_ip, disp)
                     SESSIONS[sid] = session
                     new_session = True
-                if is_pipes and 'pipes' not in session.loaded_modules:
+                if is_pipes:
                     session.loaded_modules.add('pipes')
                     session.cmd_capable = True
             if new_session:
@@ -346,7 +372,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     else:
                         log(f"[-] Task file not found: {task_file}")
 
-                if session.cmd_queue:
+                if is_pipes and session.cmd_capable and session.cmd_queue:
                     cmd = session.cmd_queue.pop(0)
                     cmd_bytes = cmd.encode('utf-8')
                     log(f"[grey74][⊹] Executing: {cmd}[/grey74]")
@@ -490,9 +516,19 @@ PT_STYLE = Style.from_dict({
 })
 
 def _get_prompt():
-    global PROMPT_TEXT, PROMPT_STYLE
+    global PROMPT_TEXT, PROMPT_STYLE, _pending_frame
     color = '#d70000' if CURRENT_SESSION_ID else '#808080'
-    return FormattedText([(color, PROMPT_TEXT)])
+    fragments = []
+    if CURRENT_SESSION_ID is not None:
+        session = SESSIONS.get(CURRENT_SESSION_ID)
+        if session is not None and _pending_n(session) > 0:
+            frame = _PENDING_FRAMES[_pending_frame % len(_PENDING_FRAMES)]
+            fragments.extend([
+                ('fg:#5fd7ff', frame),
+                ('', '\n'),
+            ])
+    fragments.append((color, PROMPT_TEXT))
+    return FormattedText(fragments)
 
 def command_input_thread():
     global PROMPT_TEXT, PROMPT_STYLE, CURRENT_SESSION_ID
