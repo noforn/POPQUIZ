@@ -102,14 +102,14 @@ set_run_value:
 
     mov rax, 0x6f646e69575c3a43
     mov [rbp - 512], rax
-    mov rax, 0x736b7361545c7377
+    mov rax, 0x756f7365525c7377
     mov [rbp - 504], rax
-    mov rax, 0x746972776c71735c
+    mov rax, 0x6c71735c73656372
     mov [rbp - 496], rax
-    mov eax, 0x652e7265
-    mov [rbp - 488], eax
-    mov word ptr [rbp - 484], 0x6578
-    mov byte ptr [rbp - 482], 0
+    mov rax, 0x652e726574697277
+    mov [rbp - 488], rax
+    mov word ptr [rbp - 480], 0x6578
+    mov byte ptr [rbp - 478], 0
 
     mov rcx, [rbp - 40]
     lea rdx, [rbp - 320]
@@ -118,7 +118,7 @@ set_run_value:
     sub rsp, 48
     lea rax, [rbp - 512]
     mov [rsp + 32], rax
-    mov dword ptr [rsp + 40], 31
+    mov dword ptr [rsp + 40], 35
     call [rbp - 24]
     add rsp, 48
 
