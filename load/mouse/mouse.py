@@ -328,7 +328,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
 
             client_ip = self.client_address[0]
             session = get_session_by_ip(client_ip)
-            display = decoded if decoded else '(empty)'
+            display = decoded if decoded else 'N/A'
             if session:
                 session.checkin()
                 if not session.cmd_capable:
