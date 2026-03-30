@@ -127,6 +127,8 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     new_session = True
             if new_session:
                 log(f"[red3]⚞^. .^⚟[/red3][grey58]    ┃ {session.id}: [/grey58][sky_blue2]{client_ip}\n[/sky_blue2]")
+                if hasattr(C2Handler, '_pt_completer') and C2Handler._pt_completer:
+                    C2Handler._pt_completer.words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + [str(s) for s in SESSIONS.keys()]
             
             session.checkin()
 
@@ -274,10 +276,11 @@ COMMANDS = ['mice', 'sessions', 'use', 'back', 'mode', 'modules', 'task', 'downl
 class MouseLexer(Lexer):
     def lex_document(self, document):
         all_cmds = set(COMMANDS) | set(PRESETS.keys()) | set(MODULES.keys())
+        session_ids = {str(sid) for sid in SESSIONS.keys()}
         def get_line(lineno):
             line = document.lines[lineno]
             words = line.split(None, 1)
-            if words and words[0].lower() in all_cmds:
+            if words and (words[0].lower() in all_cmds or words[0] in session_ids):
                 cmd_len = len(words[0])
                 return [('class:cmd', line[:cmd_len]), ('', line[cmd_len:])]
             return [('', line)]
@@ -298,6 +301,7 @@ def command_input_thread():
     global PROMPT_TEXT, PROMPT_STYLE, CURRENT_SESSION_ID
     all_words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys())
     pt_completer = WordCompleter(all_words, ignore_case=True)
+    C2Handler._pt_completer = pt_completer
     session_pt = PromptSession(
         completer=pt_completer,
         lexer=MouseLexer(),
@@ -371,7 +375,7 @@ def command_input_thread():
 
             elif base_cmd == 'modules':
                 load_modules()
-                pt_completer.words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys())
+                pt_completer.words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + [str(s) for s in SESSIONS.keys()]
                 if not MODULES:
                     console.print("[-] No modules found in modules/", style="red")
                 else:
@@ -399,6 +403,16 @@ def command_input_thread():
                         console.print("[-] Invalid mode. Use 'raw' or 'ps'", style="red")
                 else:
                     console.print(f"[*] Current mode: {session.mode}", style="grey74")
+                continue
+
+            if base_cmd.isdigit():
+                target_id = int(base_cmd)
+                if target_id in SESSIONS:
+                    CURRENT_SESSION_ID = target_id
+                    PROMPT_TEXT = f"𓊆{target_id}𓊇 MOUSE ► "
+                    console.print(f"[grey58]\n ╰› {target_id}\n[/grey58]")
+                else:
+                    console.print("[-] Invalid session ID", style="red")
                 continue
 
             if CURRENT_SESSION_ID is None:
