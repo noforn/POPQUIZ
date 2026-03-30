@@ -132,7 +132,7 @@ PRESETS = {
     'pskill':'taskkill /PID',
 
     'reg:token':'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" /v LocalAccountTokenFilterPolicy',
-    'reg:runkey':'reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"',
+    'reg:runkey':'reg query "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"',
 }
 
 def load_modules():
