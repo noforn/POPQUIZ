@@ -224,7 +224,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
             if session.task_queue:
                 task_file = session.task_queue.pop(0)
                 if os.path.exists(task_file):
-                    log(f"[grey74][⊹] Sending task: {task_file}[/grey74]")
+                    log(f"[grey74][⊹] Sending module: {task_file}[/grey74]")
                     with open(task_file, "rb") as f:
                         payload = f.read()
                     self.send_response(200)
