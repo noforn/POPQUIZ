@@ -18,12 +18,20 @@ count_pickable_lines() {
 pick_random_word() {
   local file=$1
   local line word_count idx
+  local -a words
 
-  line=$(shuf -n 1 "$file" | sed '/^[[:space:]]*$/d' | head -n 1)
-  [[ -n "$line" ]]
+  line=$(awk 'NF' "$file" | shuf -n 1)
+  [[ -n "$line" ]] || {
+    echo "No pickable words found in $file" >&2
+    return 1
+  }
 
   read -r -a words <<< "$line"
   word_count=${#words[@]}
+  (( word_count > 0 )) || {
+    echo "No words found in selected line from $file" >&2
+    return 1
+  }
   idx=$((RANDOM % word_count))
 
   printf '%s\n' "${words[$idx]}"
