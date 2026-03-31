@@ -461,9 +461,9 @@ open_post_request:
     mov byte ptr [rbp - 316], 0
     lea rdx, [rbp - 320]
 
-    mov rax, 0x6c757365722f2f2f
+    mov rax, 0x73746c757365722f
     mov [rbp - 360], rax
-    mov rax, 0x0000000000007374
+    xor eax, eax
     mov [rbp - 352], rax
     lea r8, [rbp - 360]
 
