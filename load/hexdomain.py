@@ -1,3 +1,4 @@
+import argparse
 import sys
 
 def ror13_hash(name: str) -> int:
@@ -53,6 +54,36 @@ def generate_asm(label: str, s: str, base_offset: int = 128):
     print(f"    lea rdx, [rbp - {base_offset}]")
     print()
 
+
+def generate_copy_paste_asm(
+    label: str,
+    s: str,
+    base_offset: int,
+    lea_register: str,
+):
+    chunks = string_to_hex_chunks(s)
+
+    print(f"; Copy/paste snippet for {label}")
+    print(f"{label}:")
+
+    offset = base_offset
+    for hex_val, _ in chunks:
+        val = int(hex_val, 16)
+        if val <= 0xFFFFFFFF:
+            if val <= 0xFFFF:
+                print(f"    mov ax, {hex_val}")
+                print(f"    mov word ptr [rbp - {offset}], ax")
+            else:
+                print(f"    mov eax, {hex_val}")
+                print(f"    mov dword ptr [rbp - {offset}], eax")
+        else:
+            print(f"    mov rax, {hex_val}")
+            print(f"    mov [rbp - {offset}], rax")
+        offset -= 8
+
+    print(f"    lea {lea_register}, [rbp - {base_offset}]")
+    print()
+
 def print_raw_hex(s: str):
     chunks = string_to_hex_chunks(s)
 
@@ -79,29 +110,70 @@ def print_api_hashes(names: list[str]):
         h = ror13_hash(name)
         print(f"    mov r8d, 0x{h:08x}    ; {name}")
 
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description="Generate shellcode-friendly string chunks or ROR13 API hashes."
+    )
+    parser.add_argument("target", nargs="?", help="String to encode")
+    parser.add_argument(
+        "--hash",
+        nargs="+",
+        dest="hash_names",
+        help="Generate ROR13 hashes for one or more API names",
+    )
+    parser.add_argument(
+        "--offset",
+        type=int,
+        default=128,
+        help="Base stack offset for generated asm snippets (default: 128)",
+    )
+    parser.add_argument(
+        "--reg",
+        default="rdx",
+        help="Register used in the copy/paste lea instruction (default: rdx)",
+    )
+    parser.add_argument(
+        "--label",
+        default="set_string",
+        help="Label name for generated asm snippets (default: set_string)",
+    )
+    parser.add_argument(
+        "--snippet",
+        action="store_true",
+        help="Also print a copy/paste-ready snippet using --offset/--reg",
+    )
+    return parser
+
+
 def main():
-    if len(sys.argv) < 2:
-        print("Usage:")
-        print("  python hexdomain.py <domain_or_string>     # Generate hex for string")
-        print("  python hexdomain.py --hash <func_name>     # Generate ROR13 API hash")
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.hash_names:
+        print_api_hashes(args.hash_names)
+        return
+
+    if not args.target:
+        parser.print_help()
         print()
         print("Examples:")
         print("  python hexdomain.py docs-share.org")
+        print("  python hexdomain.py /share/wp-content/data/base --snippet --offset 1024 --reg r8")
         print("  python hexdomain.py --hash LoadLibraryA")
         print("  python hexdomain.py --hash InternetOpenA InternetConnectA")
-        print()
         return
 
-    if sys.argv[1] == "--hash":
-        if len(sys.argv) < 3:
-            print("Error: --hash requires at least one function name")
-            return
-        print_api_hashes(sys.argv[2:])
-    else:
-        target = sys.argv[1]
-        print_raw_hex(target)
-        print()
-        generate_asm("set_string", target)
+    target = args.target
+    print_raw_hex(target)
+    print()
+    generate_asm(args.label, target, base_offset=128)
+    if args.snippet:
+        generate_copy_paste_asm(
+            f"{args.label}_snippet",
+            target,
+            base_offset=args.offset,
+            lea_register=args.reg,
+        )
 
 if __name__ == "__main__":
     main()

@@ -221,10 +221,10 @@ open_get_request:
     mov [rbp - 1024], rax
     mov rax, 0x6e65746e6f632d70
     mov [rbp - 1016], rax
-    mov rax, 0x622f617461642f74
+    mov rax, 0x762f617461642f74
     mov [rbp - 1008], rax
-    mov eax, 0x00657361
-    mov dword ptr [rbp - 1000], eax
+    mov ax, 0x0000000000000032
+    mov word ptr [rbp - 1000], ax
     lea r8, [rbp - 1024]
 
     mov rcx, r15
