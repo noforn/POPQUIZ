@@ -37,6 +37,9 @@ KEY_FILE = 'key.pem'
 PAYLOAD_KEY_FILE = 'key' 
 DOMAIN = "192.168.1.66"
 
+SESSION_PROMPT_TEMPLATE = "𓊆{}𓊇 ♛ ► "
+BASE_PROMPT = "trap ► "
+
 SESSIONS = {}
 SESSION_LOCK = threading.Lock()
 CURRENT_SESSION_ID = None
@@ -162,7 +165,6 @@ ALT_RESULTS_PATH = '/results'
 UPLOAD_PATH = '/post/data/upload'
 INDEX_FILE = 'index.html'
 MODULES_DIR = 'modules'
-PROMPT_TEXT = "trap ► "
 PROMPT_STYLE = "grey50"
 MODULES = {}
 BOFS = {}
@@ -692,7 +694,7 @@ PT_STYLE = Style.from_dict({
 })
 
 def _get_prompt():
-    global PROMPT_TEXT, PROMPT_STYLE, _pending_frame
+    global PROMPT_STYLE, _pending_frame
     color = '#d70000' if CURRENT_SESSION_ID else '#808080'
     fragments = []
     if CURRENT_SESSION_ID is not None:
@@ -703,11 +705,15 @@ def _get_prompt():
                 ('fg:#5fd7ff', frame),
                 ('', '\n'),
             ])
-    fragments.append((color, PROMPT_TEXT))
+        d = session.display_id if session else CURRENT_SESSION_ID
+        prompt_str = SESSION_PROMPT_TEMPLATE.format(d)
+    else:
+        prompt_str = BASE_PROMPT
+    fragments.append((color, prompt_str))
     return FormattedText(fragments)
 
 def command_input_thread():
-    global PROMPT_TEXT, PROMPT_STYLE, CURRENT_SESSION_ID, DEBUG_C2_PATHS
+    global PROMPT_STYLE, CURRENT_SESSION_ID, DEBUG_C2_PATHS
     all_words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + list(BOFS.keys())
     pt_completer = WordCompleter(all_words, ignore_case=True)
     C2Handler._pt_completer = pt_completer
@@ -770,6 +776,14 @@ def command_input_thread():
                 table.add_column("First", style="grey58")
                 table.add_column("Last", style="sky_blue2")
                 table.add_column("Loaded", style="grey50")
+                def fmt_time(sec):
+                    sec = int(sec)
+                    if sec < 60: return f"{sec}s"
+                    m, s = divmod(sec, 60)
+                    if m < 60: return f"{m}m {s}s"
+                    h, m = divmod(m, 60)
+                    return f"{h}h {m}m"
+
                 for s in SESSIONS.values():
                     first_seen = time.time() - s.first_seen
                     last_seen = time.time() - s.last_checkin
@@ -782,8 +796,8 @@ def command_input_thread():
                         s.locale or '-',
                         s.ip,
                         _display_pipe_tag(s.pipe_tag),
-                        f"{first_seen:.0f}s",
-                        f"{last_seen:.0f}s",
+                        fmt_time(first_seen),
+                        fmt_time(last_seen),
                         loaded,
                     )
                 console.print(table)
@@ -795,7 +809,6 @@ def command_input_thread():
                     if tid in SESSIONS:
                         CURRENT_SESSION_ID = tid
                         d = SESSIONS[tid].display_id
-                        PROMPT_TEXT = f"𓊆{d}𓊇 MOUSE ► "
                         console.print(f"[grey58]\n ╰› {d}\n[/grey58]")
                         _pending_ui_sync(SESSIONS[tid])
                     else:
@@ -806,7 +819,6 @@ def command_input_thread():
 
             elif base_cmd == 'back':
                 CURRENT_SESSION_ID = None
-                PROMPT_TEXT = "trap ► "
                 _pending_ui_clear()
                 continue
 
@@ -856,7 +868,6 @@ def command_input_thread():
                 del SESSIONS[old_id]
                 SESSIONS[sid] = new_sess
                 CURRENT_SESSION_ID = sid
-                PROMPT_TEXT = f"𓊆{disp}𓊇 MOUSE ► "
                 _refresh_completer_words()
                 console.print(
                     f"[𝒊] Reset: cleared queues and fingerprint; {old_id} → {disp} ({sid})",
@@ -883,7 +894,6 @@ def command_input_thread():
 
                 if CURRENT_SESSION_ID == tid:
                     CURRENT_SESSION_ID = None
-                    PROMPT_TEXT = "trap ► "
                     _pending_ui_clear()
 
                 _refresh_completer_words()
@@ -947,7 +957,6 @@ def command_input_thread():
                 tid = base_cmd
                 CURRENT_SESSION_ID = tid
                 d = SESSIONS[tid].display_id
-                PROMPT_TEXT = f"𓊆{d}𓊇 MOUSE ► "
                 console.print(f"[grey58]\n ╰› {d}\n[/grey58]")
                 _pending_ui_sync(SESSIONS[tid])
                 continue
