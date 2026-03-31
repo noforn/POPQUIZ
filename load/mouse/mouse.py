@@ -41,7 +41,7 @@ banner = random.choice(banner_options)
 
 logo = "( メ - メ )"
 logo_2 = "†₊ ⊹♱𓉸"
-home_logo = "⌂"
+home_logo = "⾕"
 
 HOST = '0.0.0.0'
 PORT = 443
