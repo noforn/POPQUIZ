@@ -10,6 +10,7 @@ import base64
 import time
 import random
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 from rich.text import Text
 from prompt_toolkit import PromptSession
@@ -550,7 +551,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                 if is_pipes and session.cmd_capable and session.cmd_queue:
                     cmd = session.cmd_queue.pop(0)
                     cmd_bytes = cmd.encode('utf-8')
-                    log(f"[grey74][⊹] Executing: {cmd}[/grey74]")
+                    log(f"[grey74][⊹] Executing: {escape(cmd)}[/grey74]")
                     self.send_response(200)
                     self.send_header('Content-type', 'text/plain')
                     self.send_header('Content-Length', len(cmd_bytes))
