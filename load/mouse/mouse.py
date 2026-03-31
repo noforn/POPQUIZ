@@ -250,6 +250,8 @@ def _extract_pipe_tag(path, base_path):
     if not path.startswith(prefix):
         return None
     tag = path[len(prefix):]
+    if tag == 'base':
+        return tag
     if len(tag) == 8 and tag.isdigit():
         return tag
     return None
@@ -282,6 +284,8 @@ def _display_pipe_tag(pipe_tag):
         return '-'
     if pipe_tag == '':
         return 'base'
+    if pipe_tag == 'base':
+        return 'base-tag'
     return pipe_tag
 
 
@@ -298,7 +302,7 @@ def _debug_c2_request(method, path, client_ip, route, tag=None, client_port=None
     _LAST_DEBUG_REQUEST_AT[key] = now
     delta_text = "-" if prev is None else f"{now - prev:.1f}s"
     stamp = time.strftime("%H:%M:%S", time.localtime(now))
-    tag_text = "-" if tag is None else (tag if tag else "base")
+    tag_text = "-" if tag is None else _display_pipe_tag(tag)
     peer = f"{client_ip}:{client_port}" if client_port is not None else client_ip
     log(
         f"[grey39][dbg][/grey39] "
