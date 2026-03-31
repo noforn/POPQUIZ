@@ -33,11 +33,15 @@ banner_options = [
     UIbanners.ghost_banner_2,
     UIbanners.night_banner,
     UIbanners.ghost_banner_3,
+    UIbanners.warrior_banner,
+    UIbanners.skull_banner_2,
+    UIbanners.spy_banner,
 ]
 banner = random.choice(banner_options)
 
 logo = "( メ - メ )"
 logo_2 = "†₊ ⊹♱𓉸"
+home_logo = "⌂"
 
 HOST = '0.0.0.0'
 PORT = 443
@@ -47,7 +51,7 @@ PAYLOAD_KEY_FILE = 'key'
 DOMAIN = "192.168.1.66"
 
 SESSION_PROMPT_TEMPLATE = "𓊆{}𓊇 ♛ ► "
-BASE_PROMPT = "HOME ► "
+BASE_PROMPT = f"{home_logo} ► "
 
 SESSIONS = {}
 SESSION_LOCK = threading.Lock()
