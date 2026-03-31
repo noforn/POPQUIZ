@@ -23,12 +23,21 @@ from prompt_toolkit.application.current import get_app_or_none
 
 console = Console(highlight=False)
 
-banner = """
-▙▗▌▞▀▖▌ ▌▞▀▖▛▀▘▀▛▘▛▀▖▞▀▖▛▀▖
-▌▘▌▌ ▌▌ ▌▚▄ ▙▄  ▌ ▙▄▘▙▄▌▙▄▘
-▌ ▌▌ ▌▌ ▌▖ ▌▌   ▌ ▌▚ ▌ ▌▌  
-▘ ▘▝▀ ▝▀ ▝▀ ▀▀▘ ▘ ▘ ▘▘ ▘▘  
-"""
+import UIbanners
+banner_options = [
+    UIbanners.ghost_banner,
+    UIbanners.death_banner_1,
+    UIbanners.death_banner_2,
+    UIbanners.skull_banner_1,
+    UIbanners.rose_banner_1,
+    UIbanners.ghost_banner_2,
+    UIbanners.night_banner,
+    UIbanners.ghost_banner_3,
+]
+banner = random.choice(banner_options)
+
+logo = "( メ - メ )"
+logo_2 = "†₊ ⊹♱𓉸"
 
 HOST = '0.0.0.0'
 PORT = 443
@@ -38,7 +47,7 @@ PAYLOAD_KEY_FILE = 'key'
 DOMAIN = "192.168.1.66"
 
 SESSION_PROMPT_TEMPLATE = "𓊆{}𓊇 ♛ ► "
-BASE_PROMPT = "trap ► "
+BASE_PROMPT = "HOME ► "
 
 SESSIONS = {}
 SESSION_LOCK = threading.Lock()
@@ -505,7 +514,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     shown_tag = _display_pipe_tag(session.pipe_tag)
                     if shown_tag != '-':
                         tag_text = f"[grey50]/{shown_tag}[/grey50]"
-                log(f"[red3]⚞^. .^⚟[/red3][grey58]    ┃ [/grey58][red3]☼[/red3] [grey58]{session.display_id}{tag_text}: [/grey58][sky_blue2]{client_ip}[/sky_blue2] {label}\n")
+                log(f"[red3]{logo.strip()}[/red3][grey58]   ┃   [/grey58][red3]{logo_2.strip()}  [/red3] [grey58]{session.display_id}{tag_text}: [/grey58][sky_blue2]{client_ip}[/sky_blue2] {label}")
                 if hasattr(C2Handler, '_pt_completer') and C2Handler._pt_completer:
                     C2Handler._pt_completer.words = (
                         COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + list(BOFS.keys())
@@ -672,7 +681,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-COMMANDS = ['mice', 'sessions', 'use', 'back', 'reset', 'drop', 'modules', 'bofs', 'bof', 'task', 'execasm', 'download', 'debug', 'help', 'terminate', 's', 'q']
+COMMANDS = ['mice', 'sessions', 'use', 'back', 'reset', 'drop', 'modules', 'bofs', 'bof', 'task', 'execasm', 'download', 'debug', 'help', 'terminate', 's', 'q', 'logo', 'clear']
 
 class MouseLexer(Lexer):
     def lex_document(self, document):
@@ -762,6 +771,12 @@ def command_input_thread():
                 if MODULES:
                     console.print(f"[grey74]  modules: {', '.join(sorted(MODULES.keys()))}[/]")
                 console.print("[grey74]  q                 - quit[/]")
+                continue
+
+            elif base_cmd in ('logo', 'clear'):
+                os.system('cls' if os.name == 'nt' else 'clear')
+                if base_cmd == 'logo':
+                    console.print(random.choice(banner_options), style="red3")
                 continue
 
             elif base_cmd == 'mice' or base_cmd == 'sessions' or base_cmd == 's':
