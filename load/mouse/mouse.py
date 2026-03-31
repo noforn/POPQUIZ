@@ -36,6 +36,8 @@ banner_options = [
     UIbanners.warrior_banner,
     UIbanners.skull_banner_2,
     UIbanners.spy_banner,
+    UIbanners.propoganda_banner_1,
+    UIbanners.tank_banner,
 ]
 banner = random.choice(banner_options)
 
