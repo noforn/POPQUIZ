@@ -389,7 +389,7 @@ _pending_lock = threading.Lock()
 _pending_anim_stop = threading.Event()
 _pending_anim_thread = None
 _pending_frame = 0
-_PENDING_BASE_FRAME = "▂▃▄▅▆▇▉"
+_PENDING_BASE_FRAME = "⣀⣄⣤⣦⣶⣷⣿"
 _PENDING_FRAMES = [''] + [
     _PENDING_BASE_FRAME[:i]
     for i in range(1, len(_PENDING_BASE_FRAME) + 1)
