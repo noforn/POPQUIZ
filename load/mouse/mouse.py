@@ -389,14 +389,10 @@ _pending_lock = threading.Lock()
 _pending_anim_stop = threading.Event()
 _pending_anim_thread = None
 _pending_frame = 0
-_PENDING_FRAMES = [
-    "▂▃▄▅▆▇▉",
-    "▃▄▅▆▇▉▂",
-    "▄▅▆▇▉▂▃",
-    "▅▆▇▉▂▃▄",
-    "▆▇▉▂▃▄▅",
-    "▇▉▂▃▄▅▆",
-    "▉▂▃▄▅▆▇",
+_PENDING_BASE_FRAME = "▂▃▄▅▆▇▉"
+_PENDING_FRAMES = [''] + [
+    _PENDING_BASE_FRAME[:i]
+    for i in range(1, len(_PENDING_BASE_FRAME) + 1)
 ]
 
 
@@ -408,7 +404,7 @@ def _invalidate_prompt():
 
 def _pending_anim_loop():
     global _pending_frame
-    while not _pending_anim_stop.wait(0.1):
+    while not _pending_anim_stop.wait(0.14):
         with _pending_lock:
             _pending_frame = (_pending_frame + 1) % len(_PENDING_FRAMES)
         _invalidate_prompt()
@@ -674,7 +670,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-COMMANDS = ['mice', 'sessions', 'use', 'back', 'reset', 'modules', 'bofs', 'bof', 'task', 'execasm', 'download', 'debug', 'help', 'terminate', 's', 'q']
+COMMANDS = ['mice', 'sessions', 'use', 'back', 'reset', 'drop', 'modules', 'bofs', 'bof', 'task', 'execasm', 'download', 'debug', 'help', 'terminate', 's', 'q']
 
 class MouseLexer(Lexer):
     def lex_document(self, document):
@@ -715,6 +711,13 @@ def command_input_thread():
     all_words = COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + list(BOFS.keys())
     pt_completer = WordCompleter(all_words, ignore_case=True)
     C2Handler._pt_completer = pt_completer
+
+    def _refresh_completer_words():
+        pt_completer.words = (
+            COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + list(BOFS.keys())
+            + [s.display_id for s in SESSIONS.values()]
+        )
+
     session_pt = PromptSession(
         completer=pt_completer,
         lexer=MouseLexer(),
@@ -742,6 +745,7 @@ def command_input_thread():
                 console.print("[grey74]  use <token>       - select mouse (adj+noun id)[/]")
                 console.print("[grey74]  back              - deselect mouse[/]")
                 console.print("[grey74]  reset             - clear queues & fingerprint; new token (same IP)[/]")
+                console.print("[grey74]  drop [token]      - remove a dead session from the list[/]")
                 console.print("[grey74]  mode (raw/ps)     - get/set command mode[/]")
                 console.print("[grey74]  modules           - list available modules[/]")
                 console.print("[grey74]  task <file>       - queue a .bin file by path[/]")
@@ -853,10 +857,7 @@ def command_input_thread():
                 SESSIONS[sid] = new_sess
                 CURRENT_SESSION_ID = sid
                 PROMPT_TEXT = f"𓊆{disp}𓊇 MOUSE ► "
-                pt_completer.words = (
-                    COMMANDS + list(PRESETS.keys()) + list(MODULES.keys())
-                    + [s.display_id for s in SESSIONS.values()]
-                )
+                _refresh_completer_words()
                 console.print(
                     f"[𝒊] Reset: cleared queues and fingerprint; {old_id} → {disp} ({sid})",
                     style="grey50",
@@ -864,12 +865,37 @@ def command_input_thread():
                 _pending_ui_sync(new_sess)
                 continue
 
+            elif base_cmd == 'drop':
+                if len(parts) > 1:
+                    tid = parts[1].lower()
+                elif CURRENT_SESSION_ID is not None:
+                    tid = CURRENT_SESSION_ID
+                else:
+                    console.print("[-] Usage: drop <token>", style="red3")
+                    continue
+
+                if tid not in SESSIONS:
+                    console.print("[-] Invalid session token", style="red3")
+                    continue
+
+                dropped = SESSIONS[tid]
+                del SESSIONS[tid]
+
+                if CURRENT_SESSION_ID == tid:
+                    CURRENT_SESSION_ID = None
+                    PROMPT_TEXT = "trap ► "
+                    _pending_ui_clear()
+
+                _refresh_completer_words()
+                console.print(
+                    f"[𝒊] Dropped session: {dropped.display_id} ({tid})",
+                    style="grey50",
+                )
+                continue
+
             elif base_cmd == 'modules':
                 load_modules()
-                pt_completer.words = (
-                    COMMANDS + list(PRESETS.keys()) + list(MODULES.keys())
-                    + [s.display_id for s in SESSIONS.values()]
-                )
+                _refresh_completer_words()
                 if not MODULES:
                     console.print("[-] No modules found in modules/", style="red3")
                 else:
@@ -887,10 +913,7 @@ def command_input_thread():
 
             elif base_cmd == 'bofs':
                 load_bofs()
-                pt_completer.words = (
-                    COMMANDS + list(PRESETS.keys()) + list(MODULES.keys()) + list(BOFS.keys())
-                    + [s.display_id for s in SESSIONS.values()]
-                )
+                _refresh_completer_words()
                 if not BOFS:
                     console.print("[-] No BOFs found in bofs/", style="red3")
                 else:
