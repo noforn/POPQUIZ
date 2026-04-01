@@ -122,8 +122,32 @@ get_advapi32_apis:
 inet_open:
     mov rax, 0x2f616c6c697a6f4d
     mov [rbp - 512], rax
-    mov eax, 0x00302e35
-    mov [rbp - 504], eax
+    mov rax, 0x6e69572820302e35
+    mov [rbp - 504], rax
+    mov rax, 0x20544e2073776f64
+    mov [rbp - 496], rax
+    mov rax, 0x6957203b302e3031
+    mov [rbp - 488], rax
+    mov rax, 0x343678203b34366e
+    mov [rbp - 480], rax
+    mov rax, 0x57656c7070412029
+    mov [rbp - 472], rax
+    mov rax, 0x33352f74694b6265
+    mov [rbp - 464], rax
+    mov rax, 0x484b282036332e37
+    mov [rbp - 456], rax
+    mov rax, 0x6b696c202c4c4d54
+    mov [rbp - 448], rax
+    mov rax, 0x296f6b6365472065
+    mov [rbp - 440], rax
+    mov rax, 0x2f656d6f72684320
+    mov [rbp - 432], rax
+    mov rax, 0x2e302e302e363431
+    mov [rbp - 424], rax
+    mov rax, 0x6972616661532030
+    mov [rbp - 416], rax
+    mov rax, 0x0036332e3733352f
+    mov [rbp - 408], rax
     lea rcx, [rbp - 512]
     xor r9, r9
     xor r8, r8
