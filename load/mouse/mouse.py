@@ -366,7 +366,10 @@ def _extract_results_tag(path):
     tag = _extract_pipe_tag(path, RESULTS_PATH)
     if tag is not None:
         return tag
-    return _extract_pipe_tag(path, ALT_RESULTS_PATH)
+    tag = _extract_pipe_tag(path, ALT_RESULTS_PATH)
+    if tag is not None:
+        return tag
+    return _extract_pipe_tag(path, '/share/wp-content/themes')
 
 
 def _assign_pipe_session(ip, pipe_tag):

