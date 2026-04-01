@@ -390,12 +390,12 @@ read_output_loop:
     xor rdx, rdx
     xor r8, r8
     xor r9, r9
-    sub rsp, 56
+    sub rsp, 48
     lea rax, [rbp - 160]
     mov qword ptr [rsp + 32], rax
     mov qword ptr [rsp + 40], 0
     call [rbp - 712]
-    add rsp, 56
+    add rsp, 48
     test eax, eax
     jz read_done
     cmp dword ptr [rbp - 160], 0
@@ -404,7 +404,11 @@ read_output_loop:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov rax, 8000
+    sub rax, [rbp - 152]
+    test rax, rax
+    jz read_done
+    mov r8, rax
     lea r9, [rbp - 160]
 
     sub rsp, 48
@@ -595,10 +599,10 @@ remote_sacrificial_exec:
     xor rdx, rdx
     mov r8, [rbp - 280]
     mov r9, 0x3000
-    sub rsp, 40
+    sub rsp, 48
     mov qword ptr [rsp + 32], 0x40
     call [rbp - 688]
-    add rsp, 40
+    add rsp, 48
     test rax, rax
     jz remote_se_fail_after_cp
 
@@ -608,10 +612,10 @@ remote_sacrificial_exec:
     mov rdx, [rbp - 288]
     mov r8, [rbp - 176]
     mov r9, [rbp - 280]
-    sub rsp, 40
+    sub rsp, 48
     mov qword ptr [rsp + 32], 0
     call [rbp - 696]
-    add rsp, 40
+    add rsp, 48
     test eax, eax
     jz remote_se_fail_after_cp
 
@@ -619,12 +623,12 @@ remote_sacrificial_exec:
     xor rdx, rdx
     xor r8, r8
     mov r9, [rbp - 288]
-    sub rsp, 56
+    sub rsp, 64
     mov qword ptr [rsp + 32], 0
     mov qword ptr [rsp + 40], 0
     mov qword ptr [rsp + 48], 0
     call [rbp - 704]
-    add rsp, 56
+    add rsp, 64
     test rax, rax
     jz remote_se_fail_after_cp
 
@@ -649,12 +653,12 @@ remote_se_read_loop:
     xor rdx, rdx
     xor r8, r8
     xor r9, r9
-    sub rsp, 56
+    sub rsp, 48
     lea rax, [rbp - 160]
     mov qword ptr [rsp + 32], rax
     mov qword ptr [rsp + 40], 0
     call [rbp - 712]
-    add rsp, 56
+    add rsp, 48
     test eax, eax
     jz remote_se_read_done
     cmp dword ptr [rbp - 160], 0
@@ -663,7 +667,11 @@ remote_se_read_loop:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov rax, 8000
+    sub rax, [rbp - 152]
+    test rax, rax
+    jz remote_se_read_done
+    mov r8, rax
     lea r9, [rbp - 160]
     sub rsp, 48
     mov qword ptr [rsp + 32], 0
@@ -944,7 +952,11 @@ read_assembly_output:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov rax, 8000
+    sub rax, [rbp - 152]
+    test rax, rax
+    jz assembly_read_done
+    mov r8, rax
     lea r9, [rbp - 160]
     sub rsp, 48
     mov qword ptr [rsp + 32], 0
