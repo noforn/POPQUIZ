@@ -216,6 +216,7 @@ MODULE_DESC = {
     'runkey':     'create autorun key in registry',
     'kill':'commit suicide',
     'killall':'kill all sqlwriter processes',
+    'shutdown':'initiate a system shutdown',
 }
 
 PRESETS = {
@@ -1235,7 +1236,7 @@ def command_input_thread():
                     DATA_MODULES = ['pid', 'hostname', 'tokeninfo', 'whoami']
                     ADMIN_MODULES = ['dumphives', 'newadmin', 'runkey']
                     KILL_MODULES = ['kill', 'killall']
-                    UTIL_MODULES = ['pipes', 'stomp']
+                    UTIL_MODULES = ['pipes', 'stomp', 'shutdown']
                     priority = [n for n in (DATA_MODULES + ADMIN_MODULES + KILL_MODULES + UTIL_MODULES) if n in MODULES]
                     for name in priority + sorted(set(MODULES.keys()) - set(priority)):
                         path = MODULES[name]
