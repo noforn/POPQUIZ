@@ -209,7 +209,7 @@ send_request:
 read_file:
     lea rdx, [rbp - 6144]
     mov rcx, rbx
-    mov r8, 4096
+    mov r8, 6144
     lea r9, [rbp - 200]
     
     sub rsp, 32
