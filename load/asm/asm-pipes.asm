@@ -299,6 +299,15 @@ read_command:
     cmp byte ptr [rbp - 2048], 0xFE
     je executor_exit_graceful
 
+    mov rcx, [rbp - 120]
+    test rcx, rcx
+    jz execute_with_pipes
+    sub rsp, 32
+    call [rbp - 112]
+    add rsp, 32
+    xor eax, eax
+    mov [rbp - 120], rax
+
 execute_with_pipes:
     lea rdi, [rbp - 400]
     mov ecx, 24
@@ -311,7 +320,7 @@ execute_with_pipes:
     lea rcx, [rbp - 136]
     lea rdx, [rbp - 144]
     lea r8, [rbp - 400]
-    xor r9, r9
+    mov r9d, 0x10000
 
     sub rsp, 32
     call [rbp - 32]
@@ -405,7 +414,9 @@ read_output_loop:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov r8, 4096
+    sub r8, [rbp - 152]
+    jz flush_chunk_http
     lea r9, [rbp - 160]
 
     sub rsp, 48
@@ -421,7 +432,7 @@ read_output_loop:
     jz read_done
 
     add [rbp - 152], rax
-    cmp qword ptr [rbp - 152], 8000
+    cmp qword ptr [rbp - 152], 4096
     jb read_output_loop
     jmp flush_chunk_http
 
@@ -700,7 +711,9 @@ remote_se_read_loop:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov r8, 4096
+    sub r8, [rbp - 152]
+    jz flush_chunk_remote
     lea r9, [rbp - 160]
     sub rsp, 48
     mov qword ptr [rsp + 32], 0
@@ -712,7 +725,7 @@ remote_se_read_loop:
     test eax, eax
     jz remote_se_read_done
     add [rbp - 152], rax
-    cmp qword ptr [rbp - 152], 8000
+    cmp qword ptr [rbp - 152], 4096
     jb remote_se_read_loop
     jmp flush_chunk_remote
 
@@ -983,7 +996,9 @@ read_assembly_output:
     lea rdx, [rbp - 12192]
     add rdx, [rbp - 152]
     mov rcx, [rbp - 136]
-    mov r8, 8000
+    mov r8, 4096
+    sub r8, [rbp - 152]
+    jz flush_chunk_asm
     lea r9, [rbp - 160]
     sub rsp, 48
     mov qword ptr [rsp + 32], 0
@@ -995,7 +1010,7 @@ read_assembly_output:
     test eax, eax
     jz assembly_read_done
     add [rbp - 152], rax
-    cmp qword ptr [rbp - 152], 8000
+    cmp qword ptr [rbp - 152], 4096
     jb read_assembly_output
     jmp flush_chunk_asm
 
