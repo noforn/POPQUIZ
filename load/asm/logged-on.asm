@@ -183,11 +183,11 @@ execute_payload:
     xor edx, edx
     mov r8d, 1
     lea r9, [rbp - 128]
-    sub rsp, 40
+    sub rsp, 48
     lea rax, [rbp - 136]
     mov qword ptr [rsp + 32], rax
     call [rbp - 88]
-    add rsp, 40
+    add rsp, 48
     test eax, eax
     jz wts_fail_enum
 
@@ -205,11 +205,11 @@ wts_sess_loop:
     xor rcx, rcx
     mov r8d, 5
     lea r9, [rbp - 144]
-    sub rsp, 40
+    sub rsp, 48
     lea rax, [rbp - 152]
     mov qword ptr [rsp + 32], rax
     call [rbp - 96]
-    add rsp, 40
+    add rsp, 48
     test eax, eax
     jz wts_next_iter
 
@@ -315,7 +315,7 @@ wts_copy_session_id:
     jmp wts_copy_session_id
 
 wts_copy_done:
-    lea rax, [rbp - 1023]
+    lea rax, [rbp - 1025]
     cmp rdi, rax
     jae wts_free_q
     mov byte ptr [rdi], 13
