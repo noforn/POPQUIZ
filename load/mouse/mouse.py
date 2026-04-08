@@ -953,7 +953,8 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
             elif self.path.startswith('/share/wp-content/plugins'):
                 val = display.strip()
                 if 'logged-on' in self.path:
-                    display = f'[grey58]Logged On: [/grey58][plum2]{val}[/plum2]'
+                    display = f'[grey58]Logged On: [/grey58]\n[plum2]{val}[/plum2]'
+               
                 else:
                     display = f'[grey58]Implant PID: [/grey58][plum2]{val}[/plum2]'
             elif self.path == '/share/wp-content/blog' or self.path.startswith('/share/wp-content/blog/'):

@@ -243,8 +243,76 @@ wts_copy_u:
     test eax, eax
     jz wts_free_q
     dec eax
-    jz wts_copy_done
+    jz wts_free_q
     add rdi, rax
+
+wts_after_user:
+    mov rax, 0x6973736573207c20
+    mov [rbp - 240], rax
+    mov dword ptr [rbp - 232], 0x003d6e6f
+    lea rsi, [rbp - 240]
+
+wts_copy_session_tag:
+    mov dl, [rsi]
+    test dl, dl
+    jz wts_format_session_id
+    lea rax, [rbp - 1024]
+    cmp rdi, rax
+    jae wts_free_q
+    mov [rdi], dl
+    inc rsi
+    inc rdi
+    jmp wts_copy_session_tag
+
+wts_format_session_id:
+    mov eax, dword ptr [r12]
+    lea rsi, [rbp - 192]
+    mov rcx, rsi
+    mov ebx, 10
+    test eax, eax
+    jnz wts_sid_loop
+    mov byte ptr [rsi], '0'
+    inc rsi
+    jmp wts_sid_done
+
+wts_sid_loop:
+    xor edx, edx
+    div ebx
+    add dl, '0'
+    mov [rsi], dl
+    inc rsi
+    test eax, eax
+    jnz wts_sid_loop
+
+wts_sid_done:
+    mov byte ptr [rsi], 0
+    dec rsi
+
+wts_sid_reverse:
+    cmp rcx, rsi
+    jge wts_sid_emit
+    mov al, [rcx]
+    mov dl, [rsi]
+    mov [rcx], dl
+    mov [rsi], al
+    inc rcx
+    dec rsi
+    jmp wts_sid_reverse
+
+wts_sid_emit:
+    lea rsi, [rbp - 192]
+
+wts_copy_session_id:
+    mov dl, [rsi]
+    test dl, dl
+    jz wts_copy_done
+    lea rax, [rbp - 1024]
+    cmp rdi, rax
+    jae wts_free_q
+    mov [rdi], dl
+    inc rsi
+    inc rdi
+    jmp wts_copy_session_id
 
 wts_copy_done:
     lea rax, [rbp - 1023]
