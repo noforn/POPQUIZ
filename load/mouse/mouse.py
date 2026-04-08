@@ -1289,8 +1289,8 @@ def command_input_thread():
                     table.add_column("Description", style="grey58")
                     DATA_MODULES = ['pid', 'hostname', 'tokeninfo', 'whoami']
                     ADMIN_MODULES = ['dumphives', 'newadmin', 'runkey']
-                    KILL_MODULES = ['kill', 'killall']
-                    UTIL_MODULES = ['pipes', 'stomp', 'shutdown']
+                    KILL_MODULES = ['kill', 'killall', 'shutdown']
+                    UTIL_MODULES = ['pipes', 'stomp', 'logged-in']
                     priority = [n for n in (DATA_MODULES + ADMIN_MODULES + KILL_MODULES + UTIL_MODULES) if n in MODULES]
                     for name in priority + sorted(set(MODULES.keys()) - set(priority)):
                         path = MODULES[name]
