@@ -201,9 +201,9 @@ post_result:
     mov [rbp - 544], rax
     mov rax, 0x6e65746e6f632d70
     mov [rbp - 536], rax
-    mov rax, 0x73656d6568742f74
+    mov rax, 0x6e6967756c702f74
     mov [rbp - 528], rax
-    xor eax, eax
+    mov rax, 0x0073
     mov [rbp - 520], rax
     lea r8, [rbp - 544]
 

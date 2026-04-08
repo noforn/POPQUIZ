@@ -1260,7 +1260,7 @@ def command_input_thread():
                 _pending_ui_sync(new_sess)
                 continue
 
-            elif base_cmd == 'drop':
+            elif base_cmd == 'drop' or base_cmd == 'd':
                 if len(parts) > 1:
                     tid = parts[1].lower()
                 elif CURRENT_SESSION_ID is not None:
