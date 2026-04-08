@@ -223,6 +223,8 @@ MODULE_DESC = {
     'shutdown':'initiate a system shutdown',
 }
 
+wmi_del_cmd = r"""powershell.exe -WindowStyle Hidden -nop -c "$ErrorActionPreference='SilentlyContinue'; Get-CimInstance -Namespace root/subscription -ClassName __FilterToConsumerBinding | Where-Object { $_.Filter -like '*MS SQL Writer*' -or $_.Consumer -like '*MS SQL Writer*' } | Remove-CimInstance -ErrorAction SilentlyContinue; Get-CimInstance -Namespace root/subscription -ClassName CommandLineEventConsumer | Where-Object Name -like 'MS SQL Writer*' | Remove-CimInstance -ErrorAction SilentlyContinue; Get-CimInstance -Namespace root/subscription -ClassName __EventFilter | Where-Object Name -like 'MS SQL Writer*' | Remove-CimInstance -ErrorAction SilentlyContinue" """
+
 PRESETS = {
     'ppid': 'powershell -nop -c "$a=Get-CimInstance Win32_Process;$m=$a|?{$_.ProcessId -eq $PID};$c=$a|?{$_.ProcessId -eq $m.ParentProcessId};$h=$a|?{$_.ProcessId -eq $c.ParentProcessId};$h.Name+\' PID:\'+[string]$h.ProcessId"',
     'info': 'hostname & whoami & systeminfo',
@@ -244,10 +246,13 @@ PRESETS = {
     'sysinfo:hardware':'wmic cpu get name & wmic path win32_VideoController get name & wmic computersystem get totalphysicalmemory & wmic memorychip get capacity,speed,manufacturer,partnumber & wmic diskdrive get model,size & wmic baseboard get manufacturer,product & wmic bios get smbiosbiosversion',
     'sysinfo:displays':'wmic path Win32_DesktopMonitor get Name,ScreenHeight,ScreenWidth,MonitorType',
 
+    'wmi:list':'powershell.exe -WindowStyle Hidden -nop -c "Get-CimInstance -Namespace root/subscription -ClassName __EventFilter | Select Name,Query,EventNamespace; Get-CimInstance -Namespace root/subscription -ClassName CommandLineEventConsumer | Select Name,CommandLineTemplate,ExecutablePath; Get-CimInstance -Namespace root/subscription -ClassName __FilterToConsumerBinding | Select Filter,Consumer"',
+    'wmi:del':wmi_del_cmd,
+    
     'dir:users':'dir c:\\users',
     'dir:programdata':'dir c:\\Programdata',
     'dir:events':'dir c:\\Programdata\\Events',
-    'dir:tasks':'dir c:\\Programdata\\Tasks',
+    'dir:tasks':'dir c:\\Windows\\Tasks',
     'dir:resources':'dir C:\\Windows\\Resources',
 
     'list:group':'net localgroup',
