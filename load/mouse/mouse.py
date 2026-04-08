@@ -330,6 +330,7 @@ class Session:
         self.cmd_queue = []
         self.mode = 'raw'
         self.pending_task = None
+        self.pending_task_announced = False
         self.fingerprinted = False
         self.hostname = ''
         self.domain = ''
@@ -667,7 +668,8 @@ def _pending_anim_stop_locked():
 
 
 def _pending_n(session):
-    return len(session.cmd_queue) + len(session.task_queue) + (1 if session.pending_task else 0)
+    pending_task_n = 1 if (session.pending_task and not session.pending_task_announced) else 0
+    return len(session.cmd_queue) + len(session.task_queue) + pending_task_n
 
 
 def _pending_ui_sync(session):
@@ -785,11 +787,11 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
             try:
                 session.checkin()
 
-                if session.pending_task:
+                if session.pending_task and session.pending_task_announced:
                     _, label = session.pending_task
                     session.pending_task = None
+                    session.pending_task_announced = False
                     session.loaded_modules.add(label)
-                    log(f"[grey74][♱] Sent: {label}[/grey74]\n")
 
                 if session.task_queue:
                     task_file = session.task_queue.pop(0)
@@ -812,6 +814,10 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                         else:
                             label = basename.replace('.bin', '')
                         session.pending_task = (task_file, label)
+                        session.pending_task_announced = True
+                        session.loaded_modules.add(label)
+                        log(f"[grey74][♱] Sent: {label}[/grey74]\n")
+                        _pending_ui_sync(session)
                         return
                     else:
                         log(f"[-] Task file not found: {task_file}")
@@ -968,8 +974,8 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                 if session.pending_task:
                     _, label = session.pending_task
                     session.pending_task = None
+                    session.pending_task_announced = False
                     session.loaded_modules.add(label)
-                    log(f"[grey74][♱] Sent: {label}[/grey74]\n")
                 if not session.cmd_capable:
                     session.cmd_capable = True
                     session.loaded_modules.add('pipes')
