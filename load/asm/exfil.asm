@@ -714,8 +714,10 @@ build_chunk_headers:
     jz bch_done
     mov rax, 0x4e2d656c69462d58
     stosq
-    mov rax, 0x000000203a656d61
-    stosq
+    mov eax, 0x3a656d61
+    stosd
+    mov byte ptr [rdi], 0x20
+    inc rdi
     mov rsi, [rbp - 768]
 bch_fn:
     test rcx, rcx

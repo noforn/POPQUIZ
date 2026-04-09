@@ -1010,7 +1010,7 @@ class C2Handler(http.server.SimpleHTTPRequestHandler):
                     with open(file_path, "wb") as f:
                         f.write(final)
                     if file_name == 'unknown_file':
-                        log("[yellow][!] Exfil finalized without usable X-File-Name header; using fallback filename[/yellow]")
+                        log("[yellow][!] Exfil finalized with bad X-File-Name header; using fallback filename[/yellow]")
                     log(
                         f"[grey58][⊹] Exfiltrated: {file_name} -> {file_path} "
                         f"({len(final)} B)[/grey58]"
