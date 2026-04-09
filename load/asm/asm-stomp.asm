@@ -66,9 +66,14 @@ search_kernel32:
     jz done
 
 read_reference:
-    mov rax, 0x73726573555c3a43
+    mov rax, 0x6f646e69575c3a43
     mov [rbp - 256], rax
-    mov byte ptr [rbp - 248], 0
+    mov rax, 0x756f7365525c7377
+    mov [rbp - 248], rax
+    mov rax, 0x6568545c73656372
+    mov [rbp - 240], rax
+    mov rax, 0x0073656d
+    mov [rbp - 232], rax
 
     lea rcx, [rbp - 256]
     mov edx, 0x80000000
