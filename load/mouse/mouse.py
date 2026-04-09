@@ -216,6 +216,7 @@ MODULE_DESC = {
     'logged-in': 'WTS session users',
     'procname': 'implant process name',
     'dumphives': 'dump registry hives',
+    'exfil': 'exfiltrate files',
     'stomp':     'timestomp preset paths',
     'newadmin':   'hidden local admin',
     'runkey':     'create autorun key in registry',
@@ -1477,7 +1478,7 @@ def command_input_thread():
                     table.add_column("Binary", style="grey74")
                     table.add_column("Size", style="grey58", justify="right")
                     table.add_column("Description", style="grey58")
-                    DATA_MODULES = ['pid', 'hostname', 'tokeninfo', 'whoami']
+                    DATA_MODULES = ['pid', 'hostname', 'tokeninfo', 'whoami', 'exfil']
                     ADMIN_MODULES = ['dumphives', 'newadmin', 'runkey']
                     KILL_MODULES = ['kill', 'killall', 'shutdown']
                     UTIL_MODULES = ['pipes', 'stomp', 'logged-in', 'procname']
